@@ -2134,9 +2134,9 @@ $custom-menu-text-color: rgb(255, 255, 255) !default; // Need to define this wit
         border-color: $brand-primary;
     }
 
-    // One property drives the expanded track's left bar, heading rule and timeline markers.
-    .iledt-my-tracks,
-    .iledt-detail-row {
+    // One property drives the expanded track's left bar, heading rules, timeline markers,
+    // panel icons and metric figures across the whole activity.
+    .path-mod-iledt {
         --iledt-accent: #{$brand-primary};
     }
 
