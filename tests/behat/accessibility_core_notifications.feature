@@ -54,5 +54,5 @@ Feature: When the Moodle theme is set to Snap, core notifications messages shoul
     When I add a new discussion to "Test forum name" forum with:
       | Subject | Test discussion 1 |
       | Message | Test discussion 1 description |
-    And I should see "Your post was successfully added."
+    And I should see "Post added."
     And the "aria-label" attribute of "div.alert-success button.btn-close" "css_element" should contain "Close"
