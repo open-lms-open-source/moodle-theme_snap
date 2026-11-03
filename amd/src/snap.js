@@ -958,6 +958,13 @@ define(['jquery', 'core/log', 'core/aria', 'theme_snap/headroom', 'theme_snap/ut
                 M.cfg.context = courseConfig.contextid;
                 M.snapTheme = {forcePassChange: forcePassChange};
 
+                // Set before course-lazy and the course index load, they read it as soon as they are ready.
+                if (courseConfig.newmodid) {
+                    sessionStorage.setItem('newMod', courseConfig.newmodid);
+                } else {
+                    sessionStorage.removeItem('newMod');
+                }
+
                 // Course related AMD modules (note, site page can technically have course content too).
                 if (pageHasCourseContent) {
                     require(
@@ -1628,12 +1635,6 @@ define(['jquery', 'core/log', 'core/aria', 'theme_snap/headroom', 'theme_snap/ut
                             window.location.reload();
                         }
                     });
-
-                    if (courseConfig.newmodid) {
-                        sessionStorage.setItem('newMod', courseConfig.newmodid);
-                    } else {
-                        sessionStorage.removeItem('newMod');
-                    }
 
                 });
                 accessibility.snapAxInit();

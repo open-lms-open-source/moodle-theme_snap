@@ -23,6 +23,7 @@
  */
 
 import BaseSectionComponent from 'core_courseformat/local/courseindex/section';
+import {highlightNewMod} from 'theme_snap/new_activity_highlight';
 
 export default class Component extends BaseSectionComponent {
 
@@ -33,7 +34,8 @@ export default class Component extends BaseSectionComponent {
      */
     stateReady(state) {
         super.stateReady(state);
-        this.handleActivityUpdates();
+        // Core may have just scrolled the page to this index item, interrupting the scroll to a new activity.
+        highlightNewMod();
     }
 
     /**
@@ -45,30 +47,6 @@ export default class Component extends BaseSectionComponent {
      */
     _refreshPageItem({element, state}) {
         super._refreshPageItem({element, state});
-        this.handleActivityUpdates();
-    }
-
-    /**
-     * The handler for Snap's courseindex section activity updates.
-     */
-    handleActivityUpdates() {
-        // Scroll to and highlight a newly created or modified module, if we get confirmation there is one.
-        const newMod = sessionStorage.getItem('newMod');
-        if (!newMod) {
-            return;
-        }
-        const affectedModule = document.querySelector('#module-' + newMod);
-        const activityItem = affectedModule?.querySelector('.activity-item');
-        if (!activityItem) {
-            // Section not rendered yet; course-lazy handles it once shown.
-            return;
-        }
-        affectedModule.scrollIntoView({
-            behavior: 'smooth',
-            block: 'center',
-            inline: 'center'
-        });
-        activityItem.classList.add('highlight-new-activity');
-        sessionStorage.removeItem('newMod'); // Blink once.
+        highlightNewMod();
     }
 }

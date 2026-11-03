@@ -30,8 +30,9 @@ define(
         'theme_snap/course_modules',
         'core/str',
         'theme_snap/activity_cards',
+        'theme_snap/new_activity_highlight',
     ],
-    function($, util, sectionAssetManagement, courseModules, str, activityCards) {
+    function($, util, sectionAssetManagement, courseModules, str, activityCards, newActivityHighlight) {
 
     /**
      * Return class(has private and public methods).
@@ -138,7 +139,7 @@ define(
                     // Skip when a new/modified module is pending; highlightNewMod() scrolls instead.
                     scrollBack();
                 }
-                highlightNewMod();
+                newActivityHighlight.highlightNewMod();
                 return;
             }
 
@@ -157,7 +158,7 @@ define(
             }
 
             sectionAssetManagement.setTOCVisibleSection();
-            highlightNewMod();
+            newActivityHighlight.highlightNewMod();
         };
 
         /**
@@ -247,33 +248,6 @@ define(
                     sessionStorage.removeItem('lastMod');
                 }
             }
-        };
-
-        /**
-         * Blink the activity that was just created or modified, once its section is visible.
-         */
-        var highlightNewMod = function() {
-            var newMod = sessionStorage.getItem('newMod');
-            if (!newMod) {
-                return;
-            }
-            var moduleEl = document.getElementById('module-' + newMod);
-            var activityItem = moduleEl ? moduleEl.querySelector('.activity-item') : null;
-            if (!activityItem) {
-                // Section not shown yet - keep the flag for when it is.
-                return;
-            }
-            sessionStorage.removeItem('newMod'); // Blink once.
-
-            // Re-add the class (forcing a reflow) so the blink replays if it lingered.
-            activityItem.classList.remove('highlight-new-activity');
-            void activityItem.offsetWidth;
-            activityItem.classList.add('highlight-new-activity');
-
-            // Defer the scroll so late-rendering content (editors, images) settles first.
-            window.setTimeout(function() {
-                moduleEl.scrollIntoView({behavior: 'smooth', block: 'center'});
-            }, 300);
         };
 
         /**
