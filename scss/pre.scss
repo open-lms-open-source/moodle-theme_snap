@@ -47,7 +47,7 @@ $brand-success:         #3d5c1f;
 $brand-warning:         #b55600;
 $brand-danger:          #990f3d;
 $brand-info:            #02567e;
-
+$primary:               $brand-primary !default;
 // Snap skips boost/scss/preset/default.scss, so Bootstrap's stock palette leaks through:
 // $cyan #0dcaf0 (1.96:1) and $blue #0d6efd (3.95:1 on tinted backgrounds). Match Boost.
 $cyan:                  #008196 !default;
