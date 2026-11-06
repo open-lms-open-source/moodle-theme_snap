@@ -1428,4 +1428,14 @@ class local_test extends snap_base_test {
         $result = local::remove_hidden_courses($courses);
         $this->assertCount(0, $result);
     }
+
+    public function test_cover_image_service_requires_change_summary_capability() {
+        $this->resetAfterTest();
+
+        $course = $this->getDataGenerator()->create_course();
+        $this->setUser($this->getDataGenerator()->create_and_enrol($course, 'student'));
+
+        $this->expectException(\core\exception\required_capability_exception::class);
+        webservice\ws_cover_image::service(['courseshortname' => $course->shortname, 'deleteimage' => true]);
+    }
 }

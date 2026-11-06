@@ -91,6 +91,7 @@ class ws_cover_image extends external_api {
             throw new \core\exception\coding_exception('Error - courseshortname OR categoryid must be provided');
         }
         self::validate_context($context);
+        require_capability('moodle/course:changesummary', $context);
 
         if (!empty($params['contrastvalidation']) && !empty($params['fileid']) && !empty($params['imagefilename'])) {
             // Validate the image contrast before saving.
