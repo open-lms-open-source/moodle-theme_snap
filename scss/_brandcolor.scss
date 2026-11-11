@@ -57,6 +57,8 @@ $custom-menu-text-color: rgb(255, 255, 255) !default; // Need to define this wit
     // Navbar colour, exposed for child themes and plugins. Declared on the wrapper itself so
     // each per-category compile (.category-<id>) redefines it for that category's pages.
     --snap-nav-color: #{$nav-color};
+    // Brand primary colour, declared here too so each per-category compile redefines it for that category's pages.
+    --brand-primary: #{$brand-primary};
 
     .text-bg-primary,
     .badge.bg-primary {
@@ -2155,13 +2157,6 @@ $custom-menu-text-color: rgb(255, 255, 255) !default; // Need to define this wit
         border-color: $brand-primary;
         background: transparent;
     }
-}
-
-/*
-    Defining brand primary color accesible from css
-*/
-:root {
-    --brand-primary: #{$brand-primary};
 }
 
 // -------------------------
