@@ -31,11 +31,13 @@ use theme_snap\activity;
 global $CFG;
 require_once($CFG->dirroot . '/mod/assign/tests/base_test.php');
 
+// Open LMS patch INT-22508: tagged because it depends on the database sequences being reset after every test.
 /**
  * Unit tests for theme snap that rely on mod/assign present in course.
  *
  * @copyright  1999 onwards Martin Dougiamas  {@link http://moodle.com}
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @group sequence_reset
  */
 class assign_test extends \advanced_testcase {
 
