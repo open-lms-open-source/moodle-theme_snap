@@ -1908,6 +1908,14 @@ body.snap-resource-card {
     transform: rotate(180deg);
 }
 
+.block_site_main_menu li.modtype_hsuforum .activity-afterlink.afterlink .unread {
+    background-color: $brand-success;
+    &:hover {
+        background-color: darken($brand-success, 10%);
+        color: #fff;
+    }
+}
+
 // -----------------------------------------------------------
 // Color for Snap Activities borders and icons (no resources).
 // -----------------------------------------------------------
