@@ -219,10 +219,20 @@ if (isloggedin() && !isguestuser() && !$snapmfapending) {
         $opensidebar = true; // Opened by default.
         $iscoursepage = strpos($PAGE->pagetype, 'course-view') === 0;
 
+        // Pass the saved drawer preferences in, so the sidebar JS doesn't fetch them on every page.
+        $drawerpreferences = [];
+        foreach (['drawer-open-block', 'snap-feeds-open', 'snap-message-drawer-open'] as $name) {
+            $value = get_user_preferences($name);
+            if ($value !== null) {
+                $drawerpreferences[$name] = $value;
+            }
+        }
+
         echo $OUTPUT->render_from_template('theme_snap/sidebar_menu', [
             'menuitems' => $sidebarmenuitems,
             'opensidebar' => $opensidebar,
-            'iscoursepage' => $iscoursepage
+            'iscoursepage' => $iscoursepage,
+            'drawerpreferences' => json_encode((object) $drawerpreferences, JSON_HEX_TAG | JSON_HEX_AMP),
         ]);
     }
 }
