@@ -66,6 +66,11 @@ class user_forums {
     protected $hsuforumidsallgroups = [];
 
     /**
+     * @var int[] Ids of core forums where the user can read private replies addressed to others.
+     */
+    protected $forumidsprivatereplies = [];
+
+    /**
      * @var int
      */
     public static $forumlimit = 100;
@@ -122,6 +127,13 @@ class user_forums {
      */
     public function hsuforumidsallgroups() {
         return $this->hsuforumidsallgroups;
+    }
+
+    /**
+     * @return int[] Ids of core forums where the user can read private replies addressed to others.
+     */
+    public function forumidsprivatereplies() {
+        return $this->forumidsprivatereplies;
     }
 
     /**
@@ -281,6 +293,10 @@ class user_forums {
         $this->hsuforums = $hsuforums;
         $this->forumids = array_keys($forums);
         $this->forumidsallgroups = $this->forumids_accessallgroups($forums);
+        // forum_get_readable_forums() sets each forum's module context.
+        $this->forumidsprivatereplies = array_keys(array_filter($forums, function($forum) {
+            return has_capability('mod/forum:readprivatereplies', $forum->context, $this->user);
+        }));
         $this->hsuforumids = array_keys($hsuforums);
         $this->hsuforumidsallgroups = $this->forumids_accessallgroups($hsuforums, 'hsuforum');
 

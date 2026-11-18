@@ -531,6 +531,43 @@ class recent_forum_activity_test extends \advanced_testcase {
     }
 
     /**
+     * Test a core forum private reply is only shown to its recipient and to users who can read private replies.
+     */
+    public function test_forum_private_reply(): void {
+        $forum = $this->getDataGenerator()->create_module('forum', ['course' => $this->course2->id]);
+
+        // Discussion by teacher1, then a private reply from teacher1 to user1.
+        $discussion = $this->create_discussion('forum', $this->course2->id, $this->teacher1->id, $forum->id);
+        $this->create_post('forum', $this->course2->id, $this->teacher1->id, $forum->id, $discussion->id, [
+            'parent' => $discussion->firstpost,
+            'privatereplyto' => $this->user1->id,
+        ]);
+
+        // user1 is the recipient: the discussion post and the private reply.
+        $this->assert_user_activity($this->user1, 2);
+
+        // user2 is another student: the discussion post only.
+        $this->assert_user_activity($this->user2, 1);
+
+        // teacher2 has mod/forum:readprivatereplies: both posts.
+        $this->assert_user_activity($this->teacher2, 2);
+    }
+
+    /**
+     * Test deleted core forum posts are not shown.
+     */
+    public function test_forum_deleted_post(): void {
+        $forum = $this->getDataGenerator()->create_module('forum', ['course' => $this->course2->id]);
+        $discussion = $this->create_discussion('forum', $this->course2->id, $this->teacher1->id, $forum->id);
+        $this->create_post('forum', $this->course2->id, $this->teacher1->id, $forum->id, $discussion->id, [
+            'parent' => $discussion->firstpost,
+            'deleted' => 1,
+        ]);
+
+        $this->assert_user_activity($this->user2, 1);
+    }
+
+    /**
      * Test a date restricted forum
      *
      * @param string $ftype
