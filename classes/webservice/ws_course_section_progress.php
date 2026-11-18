@@ -31,6 +31,7 @@ defined('MOODLE_INTERNAL') || die();
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class ws_course_section_progress extends external_api {
+    use progress_access;
 
     /**
      * Defines the input parameters of the web service.
@@ -82,8 +83,7 @@ class ws_course_section_progress extends external_api {
                 'courseid' => $courseid,
             ]);
 
-        $course = get_course($courseid);
-        $user = \core_user::get_user($userid);
+        [$course, $user] = self::require_progress_access($params['courseid'], $params['userid']);
 
         // If sectionid is 0 or null, get all sections.
         // Note: empty(0) returns true, so 0 is treated as "all sections".
