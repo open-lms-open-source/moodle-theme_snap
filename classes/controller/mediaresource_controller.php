@@ -36,6 +36,11 @@ class mediaresource_controller extends controller_abstract {
         if (empty($PAGE->cm->id)) {
             throw new \core\exception\invalid_parameter_exception('Context did not refer to a module');
         }
+        // The resource record is loaded by cm.instance, so any other module type would
+        // return an unrelated resource.
+        if ($PAGE->cm->modname !== 'resource') {
+            throw new \core\exception\invalid_parameter_exception('Context did not refer to a resource module');
+        }
 
         $context  = \context_module::instance($PAGE->cm->id);
 

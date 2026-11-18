@@ -40,14 +40,17 @@ class pagemod_controller extends controller_abstract {
         if (empty($PAGE->cm->id)) {
             throw new \core\exception\invalid_parameter_exception('Context did not refer to a module');
         }
-
-        switch($action) {
-            case 'get_page':
-                require_capability('mod/page:view', $PAGE->context);
-                break;
-            default:
-                require_capability('mod/page:view', $PAGE->context);
+        // The page record is loaded by joining on cm.instance, so any other module type would
+        // return an unrelated page.
+        if ($PAGE->cm->modname !== 'page') {
+            throw new \core\exception\invalid_parameter_exception('Context did not refer to a page module');
         }
+
+        // Same check as mod/page/view.php: front page pages are readable without logging in unless
+        // forcelogin is on or the page is hidden; anywhere else this is a full course and module
+        // login (enrolment, course and module visibility, availability restrictions).
+        require_course_login($PAGE->course, true, $PAGE->cm, false, true);
+        require_capability('mod/page:view', $PAGE->context);
     }
 
     /**
