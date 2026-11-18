@@ -102,4 +102,48 @@ class core_renderer_test extends \advanced_testcase {
         $url = new \core\url('/course/view.php', ['id' => $COURSE->id]);
         $this->assertStringContainsString($url->out(), $heading);
     }
+
+    /**
+     * Set up a Snap page and renderer for a teacher who can grade in a course.
+     *
+     * @return \theme_snap\output\core_renderer
+     */
+    private function snap_renderer_for_teacher(): \theme_snap\output\core_renderer {
+        global $PAGE;
+        $course = $this->getDataGenerator()->create_course();
+        $this->setUser($this->getDataGenerator()->create_and_enrol($course, 'editingteacher'));
+        set_config('theme', 'snap');
+        $PAGE = new \moodle_page();
+        $PAGE->set_url('/my/courses.php');
+        $PAGE->set_context(\context_system::instance());
+        return new \theme_snap\output\core_renderer($PAGE, null);
+    }
+
+    public function test_snap_feeds_are_built_once_per_request(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $renderer = $this->snap_renderer_for_teacher();
+
+        $feeds = $renderer->snap_feeds('snapfeedsmenu');
+        $this->assertNotEmpty($feeds);
+
+        // The trigger and the drawer reuse the feeds already built, with no further queries.
+        $reads = $DB->perf_get_reads();
+        $this->assertNotEmpty($renderer->snap_feeds_side_menu_trigger());
+        $this->assertStringContainsString($feeds, $renderer->snap_feeds_side_menu());
+        $this->assertSame($feeds, $renderer->snap_feeds('snapfeedsmenu'));
+        $this->assertEquals($reads, $DB->perf_get_reads());
+    }
+
+    public function test_snap_feeds_trigger_and_drawer_are_empty_when_all_feeds_are_disabled(): void {
+        $this->resetAfterTest();
+        foreach (['deadlinestoggle', 'feedbacktoggle', 'messagestoggle', 'forumpoststoggle'] as $setting) {
+            set_config($setting, 0, 'theme_snap');
+        }
+        $renderer = $this->snap_renderer_for_teacher();
+
+        $this->assertSame('', $renderer->snap_feeds('snapfeedsmenu'));
+        $this->assertSame('', $renderer->snap_feeds_side_menu_trigger());
+        $this->assertSame('', $renderer->snap_feeds_side_menu());
+    }
 }
