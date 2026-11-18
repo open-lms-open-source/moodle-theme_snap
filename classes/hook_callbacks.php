@@ -65,16 +65,8 @@ class hook_callbacks {
             return;
         }
 
-        // Serve the bundle from one URL for the whole site, versioned by the theme revision, so
-        // browsers download it once and reuse it on every page until the theme caches are purged.
-        $paths = [];
-        $paths['theme_snap/snapce'] = [
-            $CFG->wwwroot . '/pluginfile.php/' . \context_system::instance()->id . '/theme_snap/vendorjs/' .
-                theme_get_revision() . '/snap-custom-elements/snap-ce'
-        ];
-
         $PAGE->requires->js_call_amd('theme_snap/wcloader', 'init', [
-            'componentPaths' => json_encode($paths)
+            'componentPaths' => json_encode(\theme_snap\output\ce_render_helper::component_paths()),
         ]);
     }
 }
