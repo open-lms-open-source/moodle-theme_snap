@@ -37,8 +37,14 @@ $contextid = optional_param('contextid', $systemcontext->id, PARAM_INT);
 
 list($context, $course, $cm) = get_context_info_array($contextid);
 
-$nologinactions = ['get_loginstatus', 'read_page', 'get_page']; // Actions which do not require login checks.
-if (!in_array($action, $nologinactions)) {
+$nologinactions = ['get_loginstatus']; // Actions which do not require login checks.
+// Page modules on the front page can be read without logging in, unless forcelogin is on or the
+// page is hidden. This matches the access check in mod/page/view.php.
+$pageactions = ['get_page', 'read_page'];
+$isfrontpagepage = in_array($action, $pageactions) && !empty($course) && $course->id == SITEID;
+if ($isfrontpagepage) {
+    require_course_login($course, true, $cm, false, true);
+} else if (!in_array($action, $nologinactions)) {
     if (!isloggedin()) {
         // We used to let the require_login code below throw an exception when
         // the user is not logged in, but that filled up the New Relic logs
@@ -49,7 +55,9 @@ if (!in_array($action, $nologinactions)) {
         ]);
         return;
     }
-    $courseactions = ['get_media'];
+    // Actions on a course module must pass the full course and module access checks
+    // (enrolment, course and module visibility, availability restrictions).
+    $courseactions = ['get_media', 'get_page', 'read_page'];
     if (in_array($action, $courseactions)) {
         require_login($course, false, $cm, false, true);
     } else {
