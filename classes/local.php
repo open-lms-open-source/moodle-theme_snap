@@ -2794,7 +2794,7 @@ SQL;
         }
 
         // Helper function to calculate progress for a single section.
-        $calculateSectionProgress = function($section) use ($modinfo, $completion) {
+        $calculateSectionProgress = function($section) use ($modinfo, $completion, $user) {
             if (empty($modinfo->sections[$section->section])) {
                 return [
                     'completed' => 0,
@@ -2811,7 +2811,8 @@ SQL;
                 $cm = $modinfo->get_cm($cmid);
                 if ($cm->uservisible && !$cm->deletioninprogress && $completion->is_enabled($cm) != COMPLETION_TRACKING_NONE) {
                     $total++;
-                    $completiondata = $completion->get_data($cm, false);
+                    // Pass the user id: without it core reads $USER's completion, not $user's.
+                    $completiondata = $completion->get_data($cm, false, $user->id);
                     if ($completiondata->completionstate == COMPLETION_COMPLETE ||
                         $completiondata->completionstate == COMPLETION_COMPLETE_PASS) {
                         $completed++;

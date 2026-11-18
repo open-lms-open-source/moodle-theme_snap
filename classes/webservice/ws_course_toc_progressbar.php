@@ -32,6 +32,7 @@ defined('MOODLE_INTERNAL') || die();
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class ws_course_toc_progressbar extends external_api {
+    use progress_access;
 
     /**
      * Defines the input parameters of the web service.
@@ -70,8 +71,7 @@ class ws_course_toc_progressbar extends external_api {
                 'userid' => $userid,
                 'courseid' => $courseid,
             ]);
-        $course = get_course($courseid);
-        $user = \core_user::get_user($userid);
+        [$course, $user] = self::require_progress_access($params['courseid'], $params['userid']);
 
         $data = \theme_snap\local::get_course_completion_data($course, $user);
 
