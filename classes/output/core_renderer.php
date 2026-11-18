@@ -1954,7 +1954,7 @@ HTML;
         $filepath = $this->page->theme->settings->logo;
         $syscontextid = context_system::instance()->id;
 
-        $url = moodle_url::make_file_url("$CFG->httpswwwroot/pluginfile.php", "/$syscontextid/theme_snap/logo/$itemid".$filepath);
+        $url = moodle_url::make_file_url("$CFG->wwwroot/pluginfile.php", "/$syscontextid/theme_snap/logo/$itemid".$filepath);
         return $url;
     }
 
