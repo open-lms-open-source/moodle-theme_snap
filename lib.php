@@ -492,8 +492,14 @@ function theme_snap_output_fragment_section($args) {
         return '';
     }
     $course = get_course($args['courseid']);
+    // core_get_fragment only checks access to the context the caller passed, and courseid is a
+    // separate argument, so check access to this course here. Visibility of the section and its
+    // activities is then handled by the format renderer, as on the course page.
+    if (!can_access_course($course, null, '', true)) {
+        throw new require_login_exception('Course is not available');
+    }
     $PAGE->set_context(\context_course::instance($course->id));
-    $format = course_get_format($args['courseid']);
+    $format = course_get_format($course);
     $formatname = $format->get_format();
     if ($formatname !== 'weeks' && $formatname !== 'topics' && $formatname !== 'tiles') {
         return $formatname;
