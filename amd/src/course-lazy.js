@@ -31,8 +31,9 @@ define(
         'core/str',
         'theme_snap/activity_cards',
         'theme_snap/new_activity_highlight',
+        'theme_snap/new_section_editor',
     ],
-    function($, util, sectionAssetManagement, courseModules, str, activityCards, newActivityHighlight) {
+    function($, util, sectionAssetManagement, courseModules, str, activityCards, newActivityHighlight, newSectionEditor) {
 
     /**
      * Return class(has private and public methods).
@@ -213,6 +214,9 @@ define(
             if (hashSection === '#coursetools' || hashSection === '#snap-add-new-section') {
                 // Make visible the Dashboard or New section Form.
                 switchSectionVisibility(hashSection, null);
+                if (hashSection === '#snap-add-new-section') {
+                    newSectionEditor.load();
+                }
             } else if (sectionID !== '' && (isDelegatedSection || !($sectionNode.length > 0))) {
                 if (isDelegatedSection && $sectionNode.length > 0) {
                     // Drop the stale cached copy so we do not end up with duplicate nodes.

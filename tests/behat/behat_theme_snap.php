@@ -306,6 +306,8 @@ class behat_theme_snap extends behat_base {
 
         $this->i_am_on_course_page($shortname);
         $this->execute('behat_general::click_link', ['Create a new section']);
+        // The contents editor is loaded when the form is first shown.
+        $this->execute('behat_general::wait_until_exists', ['#summary-editor_ifr', 'css_element']);
         $this->execute('behat_forms::i_set_the_field_to', ['Title', 'New section with content']);
         $javascript = "var value = document.getElementById('summary-editor_ifr').contentDocument.querySelectorAll('body');";
         $javascript .= "document.getElementById('summary-editor_ifr').contentDocument.body.innerHTML = '<p>New section contents</p>';";

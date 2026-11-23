@@ -46,7 +46,8 @@ class ws_file_manager_options extends external_api {
      */
     public static function service_returns() {
         return new external_single_structure([
-            'fpoptions'    => new external_value(PARAM_TEXT, 'JSON with file manager data')
+            'fpoptions'    => new external_value(PARAM_TEXT, 'JSON with file manager data'),
+            'templates'    => new external_value(PARAM_RAW, 'JSON with the file picker HTML templates'),
         ]);
     }
 
@@ -76,8 +77,14 @@ class ws_file_manager_options extends external_api {
 
         $optionsencoded = json_encode($fpoptions);
 
+        // The file picker templates are sent here rather than through initialise_filepicker()'s page init call,
+        // so the YUI2-based core_filepicker module only loads when the picker is opened. YUI2's event module
+        // registers a window "unload" listener, which Chrome reports as a permissions policy violation.
+        $templates = $PAGE->get_renderer('core', 'files')->filepicker_js_templates();
+
         $data = array();
         $data['fpoptions'] = $optionsencoded;
+        $data['templates'] = json_encode($templates);
         return $data;
     }
 }
