@@ -657,13 +657,16 @@ define(['jquery', 'core/log', 'core/ajax', 'core/notification', 'theme_snap/ajax
                         // Take a backup of what the current background image url is (if any).
                         $('#page-header').data('servercoverfile', $('#page-header').css('background-image'));
                         $('#snap-coverimagecontrol').addClass('snap-js-enabled');
-                        $('#snap-coverfiles').click(function() {
-                            moodledialogue(courseShortName, categoryId, fpoptions, siteMaxBytes);
-                        });
+                        // M.core.dialogue is a YUI module; load it here rather than relying on another
+                        // component (such as the file picker) having loaded it with the page.
+                        var openDialogue = function() {
+                            Y.use('moodle-core-notification-dialogue', function() {
+                                moodledialogue(courseShortName, categoryId, fpoptions, siteMaxBytes);
+                            });
+                        };
+                        $('#snap-coverfiles').click(openDialogue);
                         // Cancel button listener
-                        $('#snap-changecoverimageconfirmation .cancel').click(function() {
-                            moodledialogue(courseShortName, categoryId, fpoptions, siteMaxBytes);
-                        });
+                        $('#snap-changecoverimageconfirmation .cancel').click(openDialogue);
                     },
                     fail: function() {
                         return;
