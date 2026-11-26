@@ -1920,6 +1920,7 @@ body.snap-resource-card {
 // Color for Snap Activities borders and icons (no resources).
 // -----------------------------------------------------------
 .theme-snap .section li {
+    &.activity.subtile,
     &.snap-activity,
     &.launch-tiles-standard,
     &.launch-tiles-module-modal,
@@ -2408,6 +2409,15 @@ body.snap-resource-card {
     // Fix navigation.
     .single-section {
         margin-top: 2em !important;
+    }
+
+    #format-tiles-course-header {
+        margin-left: auto;
+        flex-shrink: 0;
+    }
+
+    #page-mast #snap-coverimagecontrol {
+        margin: auto 0 auto 1rem;
     }
 
     .section-navigation {

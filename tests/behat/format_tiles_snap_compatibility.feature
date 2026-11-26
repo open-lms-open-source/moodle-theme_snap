@@ -134,3 +134,16 @@ Feature: When the moodle theme is set to Snap with course format tiles, a course
     And I wait "3" seconds
     And I click on ".modtype_quiz .moodle-actionmenu  [data-action='cmVisibleGroups']" "css_element"
     Then ".modtype_quiz .icon[alt='Visible groups']" "css_element" should be visible
+
+  @javascript
+  Scenario: Activity icons are visible in a Tiles section when JavaScript navigation is disabled.
+    Given the following config values are set as admin:
+      | config           | value | plugin       |
+      | usejavascriptnav | 0     | format_tiles |
+    And I log in as "student1"
+    And I am on "Course Test" course homepage
+    And I click on "#sectionlink-1" "css_element"
+    And I wait until the page is ready
+    Then ".modtype_quiz .activityiconcontainer" "css_element" should be visible
+    And ".modtype_page .activityiconcontainer" "css_element" should be visible
+    And ".modtype_forum .activityiconcontainer" "css_element" should be visible
