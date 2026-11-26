@@ -237,10 +237,17 @@ function theme_snap_pluginfile($course, $cm, $context, $filearea, $args, $forced
             && $filearea == 'coverimage' || $filearea == 'coursecard'|| $filearea == 'croppedimage') {
         theme_snap_send_file($context, $filearea, $args, $forcedownload, $options);
     } else if ($filearea === 'vendorjs') {
-        $pluginpath = __DIR__.'/';
-        // Typically CDN fall backs would go in vendorjs.
-        $path = $pluginpath.'vendorjs/'.implode('/', $args);
-        send_file($path, basename($path));
+        // Path: /{system context}/theme_snap/vendorjs/{theme revision}/snap-custom-elements/snap-ce.js.
+        // Only the built bundle is served. The rest of vendorjs is its Angular source and build config.
+        $revision = (int) array_shift($args);
+        if ($context->contextlevel != CONTEXT_SYSTEM || implode('/', $args) !== 'snap-custom-elements/snap-ce.js') {
+            send_file_not_found();
+        }
+        // The URL changes whenever the theme revision does, so a current URL can be cached for good.
+        $cacheable = $revision > 0 && $revision === (int) theme_get_revision();
+        send_file(__DIR__ . '/vendorjs/snap-custom-elements/snap-ce.js', 'snap-ce.js',
+            $cacheable ? YEARSECS : null, 0, false, false, 'application/javascript', false,
+            ['immutable' => $cacheable]);
         return true;
     } else if ($filearea === 'hvp' || $filearea === 'hvpcustomcss') {
         // Call to serve H5P Custom CSS.
@@ -492,8 +499,14 @@ function theme_snap_output_fragment_section($args) {
         return '';
     }
     $course = get_course($args['courseid']);
+    // core_get_fragment only checks access to the context the caller passed, and courseid is a
+    // separate argument, so check access to this course here. Visibility of the section and its
+    // activities is then handled by the format renderer, as on the course page.
+    if (!can_access_course($course, null, '', true)) {
+        throw new require_login_exception('Course is not available');
+    }
     $PAGE->set_context(\context_course::instance($course->id));
-    $format = course_get_format($args['courseid']);
+    $format = course_get_format($course);
     $formatname = $format->get_format();
     if ($formatname !== 'weeks' && $formatname !== 'topics' && $formatname !== 'tiles') {
         return $formatname;

@@ -24,7 +24,7 @@ use core_external\external_single_structure;
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  *
  */
-class webservice_ws_course_toc_progressbar extends \advanced_testcase {
+class webservice_ws_course_toc_progressbar_test extends \advanced_testcase {
 
     public function test_service_parameters() {
         $params = ws_course_toc_progressbar::service_parameters();
@@ -126,5 +126,79 @@ class webservice_ws_course_toc_progressbar extends \advanced_testcase {
         // Result should change. Now we have 2 activities with completion enabled.
         $this->assertEquals("Progress: 1/2", $result["courseprogress"]);
         $this->assertEquals(50, $result["progresspercentage"]);
+    }
+
+    /**
+     * Create a course with two tracked activities, and a student who has completed one of them.
+     *
+     * @return array [course, student, teacher]
+     */
+    private function create_course_with_progress(): array {
+        $this->resetAfterTest();
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course(['enablecompletion' => true]);
+        $student = $generator->create_and_enrol($course, 'student');
+        $teacher = $generator->create_and_enrol($course, 'editingteacher');
+        $assign = $generator->create_module('assign', ['course' => $course->id, 'completion' => COMPLETION_TRACKING_MANUAL]);
+        $generator->create_module('assign', ['course' => $course->id, 'completion' => COMPLETION_TRACKING_MANUAL]);
+        $cm = get_coursemodule_from_id('assign', $assign->cmid);
+        (new \completion_info($course))->update_state($cm, COMPLETION_COMPLETE, $student->id);
+        return [$course, $student, $teacher];
+    }
+
+    public function test_service_rejects_another_users_progress_for_student(): void {
+        [$course, $student] = $this->create_course_with_progress();
+        $classmate = $this->getDataGenerator()->create_and_enrol($course, 'student');
+        $this->setUser($classmate);
+
+        $this->expectException(\required_capability_exception::class);
+        ws_course_toc_progressbar::service($student->id, $course->id);
+    }
+
+    public function test_service_rejects_course_the_user_is_not_enrolled_in(): void {
+        [$course] = $this->create_course_with_progress();
+        $outsider = $this->getDataGenerator()->create_user();
+        $this->setUser($outsider);
+
+        $this->expectException(\require_login_exception::class);
+        ws_course_toc_progressbar::service($outsider->id, $course->id);
+    }
+
+    public function test_service_rejects_unknown_user_id_without_revealing_it(): void {
+        [$course, $student] = $this->create_course_with_progress();
+        $this->setUser($student);
+
+        // A student gets the capability error, not a missing record error, for an id that doesn't exist.
+        $this->expectException(\required_capability_exception::class);
+        ws_course_toc_progressbar::service(-1, $course->id);
+    }
+
+    public function test_service_returns_students_progress_to_teacher(): void {
+        [$course, $student, $teacher] = $this->create_course_with_progress();
+        $this->setUser($teacher);
+
+        $result = ws_course_toc_progressbar::service($student->id, $course->id);
+
+        $this->assertEquals("Progress: 1/2", $result["courseprogress"]);
+        $this->assertEquals(50, $result["progresspercentage"]);
+    }
+
+    public function test_service_rejects_student_outside_teachers_group_in_separate_groups(): void {
+        global $DB;
+        [$course, $student] = $this->create_course_with_progress();
+        $generator = $this->getDataGenerator();
+        // A non-editing teacher has no accessallgroups, so separate groups applies to them.
+        $teacher = $generator->create_and_enrol($course, 'teacher');
+        $DB->set_field('course', 'groupmode', SEPARATEGROUPS, ['id' => $course->id]);
+        $DB->set_field('course', 'groupmodeforce', 1, ['id' => $course->id]);
+        $group1 = $generator->create_group(['courseid' => $course->id]);
+        $group2 = $generator->create_group(['courseid' => $course->id]);
+        $generator->create_group_member(['groupid' => $group1->id, 'userid' => $student->id]);
+        $generator->create_group_member(['groupid' => $group2->id, 'userid' => $teacher->id]);
+        $this->setUser($teacher);
+
+        $this->expectException(\moodle_exception::class);
+        $this->expectExceptionMessage(get_string('accessdenied', 'admin'));
+        ws_course_toc_progressbar::service($student->id, $course->id);
     }
 }

@@ -65,13 +65,8 @@ class hook_callbacks {
             return;
         }
 
-        $paths = [];
-        $paths['theme_snap/snapce'] = [
-            $CFG->wwwroot . '/pluginfile.php/' . $PAGE->context->id . '/theme_snap/vendorjs/snap-custom-elements/snap-ce'
-        ];
-
         $PAGE->requires->js_call_amd('theme_snap/wcloader', 'init', [
-            'componentPaths' => json_encode($paths)
+            'componentPaths' => json_encode(\theme_snap\output\ce_render_helper::component_paths()),
         ]);
     }
 }

@@ -20,7 +20,12 @@
 import $ from 'jquery';
 import {isSmall} from 'core/pagehelpers';
 import {addCloseButtonToBlockSettings} from './util';
-import {setUserPreferences, getUserPreferences} from 'core_user/repository';
+import {setUserPreferences} from 'core_user/repository';
+import Notification from 'core/notification';
+import Pending from 'core/pending';
+// The blocks drawer toggle is handled by theme_boost/drawers. Depend on it so its click handler is
+// in place before setActiveDrawer() clicks the toggle.
+import 'theme_boost/drawers';
 import * as FocusLock from 'core/local/aria/focuslock';
 import * as PubSub from 'core/pubsub';
 import DrawerEvents from 'core/drawer_events';
@@ -477,10 +482,10 @@ const preventMessageDrawerOutsideClose = () => {
  * Should only be used during initialization. Calling it later may cause
  * inconsistent UI behavior.
  *
- * @return {Promise<void>}
+ * @param {Object} savedPreferences The user's saved drawer preferences, by name, passed in from the page.
  */
-const setActiveDrawer = async() => {
-    let preferences = await getUserPreferences(null, M.cfg.userId);
+const setActiveDrawer = (savedPreferences) => {
+    let preferences = savedPreferences;
     const preferencesArray = {};
 
     // Ensure required preference keys exist with default value if missing.
@@ -534,18 +539,22 @@ const setActiveDrawer = async() => {
  * @param {boolean} value - The value for the preference
  */
 const setDrawerPreference = (activeSelector, value) => {
-    // Loop all preferences map and set true or false to selected one.
+    // Loop all preferences map and set true or false to selected one, then save them in one request.
+    const preferences = [];
     for (const [preference, selector] of Object.entries(PREFERENCE_MAP)) {
         if (selector.includes(activeSelector) && !isSmall() && value) {
             // Set open status to selected Drawer.
-            setUserPreferences([{name: preference, value: true, userid: M.cfg.userId}]);
+            preferences.push({name: preference, value: true, userid: M.cfg.userId});
         } else if (value) {
             // Set closed status to other Drawers.
-            setUserPreferences([{name: preference, value: false, userid: M.cfg.userId}]);
+            preferences.push({name: preference, value: false, userid: M.cfg.userId});
         } else if (selector.includes(activeSelector) && !value) {
             // Set closed status to selected Drawer.
-            setUserPreferences([{name: preference, value: false, userid: M.cfg.userId}]);
+            preferences.push({name: preference, value: false, userid: M.cfg.userId});
         }
+    }
+    if (preferences.length) {
+        setUserPreferences(preferences).catch(Notification.exception);
     }
 };
 
@@ -729,17 +738,37 @@ const setupEventListeners = () => {
 
 /**
  * Initialize the sidebar menu functionality
+ *
+ * @param {Object} drawerPreferences The user's saved drawer preferences, by name.
  */
-export const init = () => {
+export const init = (drawerPreferences = {}) => {
     addCloseButtonToBlockSettings();
     setupEventListeners();
     updateElementPositions();
     
     // Update positions of all drawers
     updateElementPositions(DRAWERS.SELECTORS);
-    // Open active Drawer.
-    setActiveDrawer();
+    // Open the active drawer once the page has loaded. Its toggle can be handled by JS that the page
+    // initialises after this module (snap feeds, the message drawer), and clicking it before then does nothing.
+    const pendingPromise = new Pending('theme_snap/sidebar_menu:setActiveDrawer');
+    whenPageLoaded()
+        .then(() => setActiveDrawer(drawerPreferences))
+        .then(() => pendingPromise.resolve())
+        .catch(Notification.exception);
 };
+
+/**
+ * Resolve once the page, including the JS it started loading, has finished loading.
+ *
+ * @returns {Promise<void>}
+ */
+const whenPageLoaded = () => new Promise(resolve => {
+    if (document.readyState === 'complete') {
+        resolve();
+    } else {
+        window.addEventListener('load', () => resolve(), {once: true});
+    }
+});
 
 /**
  * Query active drawers, applying a workaround for selectors containing ':has' if needed.

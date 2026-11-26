@@ -58,6 +58,24 @@ class ce_render_helper {
     }
 
     /**
+     * Module paths for loading the Snap custom elements bundle with theme_snap/wcloader.
+     *
+     * The bundle is served from one URL for the whole site, versioned by the theme revision, so browsers
+     * download it once and reuse it on every page until the theme caches are purged.
+     *
+     * @return array Module name => list of paths, as wcloader's componentPaths expects.
+     */
+    public static function component_paths(): array {
+        global $CFG;
+        return [
+            'theme_snap/snapce' => [
+                $CFG->wwwroot . '/pluginfile.php/' . \context_system::instance()->id . '/theme_snap/vendorjs/' .
+                    theme_get_revision() . '/snap-custom-elements/snap-ce',
+            ],
+        ];
+    }
+
+    /**
      * @param string $feedkey
      * @param string $title
      * @param $emptymessage

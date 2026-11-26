@@ -60,7 +60,8 @@
                     {"name": "activeselector", "value": "#some-element.active"}
                 ]
             }
-        ]
+        ],
+        "drawerpreferences": "{\"snap-feeds-open\": \"1\"}"
     }
 }}
 
@@ -126,6 +127,6 @@
 
 {{#js}}
 require(['theme_snap/sidebar_menu'], function(sidebarMenu) {
-    sidebarMenu.init();
+    sidebarMenu.init({{{drawerpreferences}}});
 });
 {{/js}}

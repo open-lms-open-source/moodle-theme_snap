@@ -24,7 +24,7 @@ use core_external\external_single_structure;
  * @copyright Copyright (c) 2026 Open LMS (https://www.openlms.net)
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class webservice_ws_course_section_progress extends \advanced_testcase {
+class webservice_ws_course_section_progress_test extends \advanced_testcase {
 
     public function test_service_parameters() {
         $params = ws_course_section_progress::service_parameters();
@@ -135,5 +135,50 @@ class webservice_ws_course_section_progress extends \advanced_testcase {
         $this->assertEquals(0, $result['sections'][0]['total']);
         $this->assertFalse($result['sections'][0]['hasprogress']);
         $this->assertFalse($result['sections'][0]['iscomplete']);
+    }
+
+    public function test_service_rejects_another_users_progress_for_student(): void {
+        $this->resetAfterTest();
+        $course = $this->getDataGenerator()->create_course(['enablecompletion' => true]);
+        $student = $this->getDataGenerator()->create_and_enrol($course, 'student');
+        $classmate = $this->getDataGenerator()->create_and_enrol($course, 'student');
+        $this->setUser($classmate);
+
+        $this->expectException(\required_capability_exception::class);
+        ws_course_section_progress::service(0, $student->id, $course->id);
+    }
+
+    public function test_service_rejects_course_the_user_is_not_enrolled_in(): void {
+        $this->resetAfterTest();
+        $course = $this->getDataGenerator()->create_course(['enablecompletion' => true]);
+        $outsider = $this->getDataGenerator()->create_user();
+        $this->setUser($outsider);
+
+        $this->expectException(\require_login_exception::class);
+        ws_course_section_progress::service(0, $outsider->id, $course->id);
+    }
+
+    public function test_service_returns_students_own_completion_to_teacher(): void {
+        $this->resetAfterTest();
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course(['enablecompletion' => true]);
+        $student = $generator->create_and_enrol($course, 'student');
+        $teacher = $generator->create_and_enrol($course, 'editingteacher');
+        $assign = $generator->create_module('assign', [
+            'course' => $course->id,
+            'section' => 1,
+            'completion' => COMPLETION_TRACKING_MANUAL,
+        ]);
+        $cm = get_coursemodule_from_id('assign', $assign->cmid);
+        (new \completion_info($course))->update_state($cm, COMPLETION_COMPLETE, $student->id);
+        $this->setUser($teacher);
+
+        $result = ws_course_section_progress::service(0, $student->id, $course->id);
+
+        // The student's completion, not the teacher's (the teacher has completed nothing).
+        $section1 = array_values(array_filter($result['sections'],
+            fn($s) => $s['sectionid'] == $cm->section))[0];
+        $this->assertEquals(1, $section1['completed']);
+        $this->assertEquals(1, $section1['total']);
     }
 }

@@ -1912,6 +1912,7 @@ class local {
         $forumidsallgroups = $userforums->forumidsallgroups();
         $hsuforumids = $userforums->hsuforumids();
         $hsuforumidsallgroups = $userforums->hsuforumidsallgroups();
+        $forumidsprivatereplies = $userforums->forumidsprivatereplies();
 
         if (empty($forumids) && empty($hsuforumids)) {
             return [];
@@ -1951,6 +1952,16 @@ class local {
 
             $params['user2a'] = $user->id;
 
+            // Private replies are only shown to their recipient, and to users who can read private
+            // replies in that forum.
+            $params['user3a'] = $user->id;
+            $privatereplysql = '';
+            if (!empty($forumidsprivatereplies)) {
+                list($privatereplysql, $prparams) = $DB->get_in_or_equal($forumidsprivatereplies, SQL_PARAMS_NAMED, 'prfa');
+                $privatereplysql = ' OR f1.id '.$privatereplysql;
+                $params = array_merge($params, $prparams);
+            }
+
             $sqls[] = "(SELECT ".$DB->sql_concat("'F'", 'fp1.id')." AS id, 'forum' AS type, fp1.id AS postid,
                                fd1.forum, fp1.discussion, fp1.parent, fp1.userid, fp1.modified, fp1.subject,
                                fp1.message, 0 AS reveal, cm1.id AS cmid,
@@ -1970,13 +1981,14 @@ class local {
                            AND gm1.groupid = fd1.groupid
                            AND gm1.userid = :user1a
 	                     WHERE (cm1.groupmode <> :sepgps2a OR (gm1.userid IS NOT NULL $fgpsql))
+                           AND (fp1.privatereplyto = 0 OR fp1.privatereplyto = :user3a $privatereplysql)
+                           AND fp1.deleted = 0
 	                       AND fp1.userid <> :user2a
                            AND fp1.modified > $since
                       ORDER BY fp1.modified DESC
                                $limitsql
                         )
 	                     ";
-            // TODO - when moodle gets private reply (anonymous) forums, we need to handle this here.
         }
 
         if (!empty($hsuforumids)) {
@@ -2794,7 +2806,7 @@ SQL;
         }
 
         // Helper function to calculate progress for a single section.
-        $calculateSectionProgress = function($section) use ($modinfo, $completion) {
+        $calculateSectionProgress = function($section) use ($modinfo, $completion, $user) {
             if (empty($modinfo->sections[$section->section])) {
                 return [
                     'completed' => 0,
@@ -2811,7 +2823,8 @@ SQL;
                 $cm = $modinfo->get_cm($cmid);
                 if ($cm->uservisible && !$cm->deletioninprogress && $completion->is_enabled($cm) != COMPLETION_TRACKING_NONE) {
                     $total++;
-                    $completiondata = $completion->get_data($cm, false);
+                    // Pass the user id: without it core reads $USER's completion, not $user's.
+                    $completiondata = $completion->get_data($cm, false, $user->id);
                     if ($completiondata->completionstate == COMPLETION_COMPLETE ||
                         $completiondata->completionstate == COMPLETION_COMPLETE_PASS) {
                         $completed++;

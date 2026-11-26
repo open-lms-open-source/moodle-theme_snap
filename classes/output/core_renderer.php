@@ -56,6 +56,12 @@ class core_renderer extends \theme_boost\output\core_renderer {
     const ORDER_LOGIN_MOODLE_FIRST = '0';
     const ORDER_LOGIN_ALTERNATIVE_FIRST = '1';
 
+    /** @var string[] Rendered Snap feeds for this request, keyed by location. */
+    private $snapfeeds = [];
+
+    /** @var int[]|null Courses the current user can grade in, looked up once per request. */
+    private $gradeablecourseids = null;
+
 
     /**
      * @var array|string[]
@@ -683,7 +689,11 @@ class core_renderer extends \theme_boost\output\core_renderer {
             return '';
         }
 
-        $courseids = local::gradeable_courseids($USER->id);
+        // The desktop and mobile feeds both render grading, so look the courses up once per request.
+        if ($this->gradeablecourseids === null) {
+            $this->gradeablecourseids = local::gradeable_courseids($USER->id);
+        }
+        $courseids = $this->gradeablecourseids;
 
         if (empty($courseids)) {
             return '';
@@ -1944,7 +1954,7 @@ HTML;
         $filepath = $this->page->theme->settings->logo;
         $syscontextid = context_system::instance()->id;
 
-        $url = moodle_url::make_file_url("$CFG->httpswwwroot/pluginfile.php", "/$syscontextid/theme_snap/logo/$itemid".$filepath);
+        $url = moodle_url::make_file_url("$CFG->wwwroot/pluginfile.php", "/$syscontextid/theme_snap/logo/$itemid".$filepath);
         return $url;
     }
 
@@ -2379,18 +2389,30 @@ HTML;
     public function snap_feeds($location) {
         global $CFG;
 
+        // Layouts ask for the feeds more than once per page (the trigger and the drawer), so build
+        // them once per location. This also queues the feeds JS only once.
+        if (array_key_exists($location, $this->snapfeeds)) {
+            return $this->snapfeeds[$location];
+        }
+
+        $updates = $this->render_callstoaction($location);
+        if (empty($updates)) {
+            // No feed is enabled. The template only outputs content inside {{#updates}}, so there is
+            // nothing to show, and no need to build the mobile menu or queue the feeds JS.
+            return $this->snapfeeds[$location] = '';
+        }
+
         $updatesid = 'feeds';
 
         $snapfeedsurlparam = isset($CFG->theme_snap_feeds_url_parameter) ? $CFG->theme_snap_feeds_url_parameter : true;
 
         $data = (object) [
-            'updates' => $this->render_callstoaction($location),
+            'updates' => $updates,
             'mobileupdates' => $this->render_snap_feeds_mobile(),
             'location' => $updatesid,
             'urlparameter' => $snapfeedsurlparam,
         ];
-        $feeds = $this->render_from_template('theme_snap/snap_feeds', $data);
-        return $feeds;
+        return $this->snapfeeds[$location] = $this->render_from_template('theme_snap/snap_feeds', $data);
     }
 
     /**
@@ -2418,12 +2440,9 @@ HTML;
         $manager = new \core_privacy\local\sitepolicy\manager();
         $policyurlexist = $manager->is_defined();
 
-        // When there are not Snap feeds enabled in the settings, the block overview will be centered in the page.
-        if (empty($feeds)) {
-            $blockmyoverviewclasses = "block_myoverview_column col-12 single_column";
-        } else {
-            $blockmyoverviewclasses = "block_myoverview_column col-sm-12 col-xl-8";
-        }
+        // Snap feeds open in the side drawer, not in a column beside the course overview, so the
+        // overview always takes the full width.
+        $blockmyoverviewclasses = "block_myoverview_column col-12 single_column";
 
         // Check if Course overview block is enabled.
         $enableblockmessage = $DB->get_field('block', 'visible', ['name' => 'myoverview']) ? false : true;
