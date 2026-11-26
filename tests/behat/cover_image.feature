@@ -44,6 +44,7 @@ Feature: When the moodle theme is set to Snap, cover image can be set for site a
     And I am on the course main page for "C1"
     Then I should see "Change cover image"
     And I should not see cover image in page header
+    And the file picker should not be loaded on the page
     And I click on "#snap-coverimagecontrol label" "css_element"
     And ".cropper-container" "css_element" should not exist
     And I click on "Upload a new image" "button" in the "Image properties" "dialogue"
@@ -199,6 +200,7 @@ Feature: When the moodle theme is set to Snap, cover image can be set for site a
     And I am on the course category page for category with idnumber "CAT1"
     Then I should see "Change cover image"
     And I should not see cover image in page header
+    And the file picker should not be loaded on the page
     And I click on "#snap-coverimagecontrol label" "css_element"
     And I click on "Upload a new image" "button" in the "Image properties" "dialogue"
     And I upload "/theme/snap/tests/fixtures/testpng_small.png" to the file picker for Snap

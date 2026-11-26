@@ -2177,4 +2177,21 @@ JS;
         ], true);
         $step->persist(true);
     }
+
+    /**
+     * Checks that the YUI file picker module has not been loaded on the current page.
+     *
+     * The file picker depends on YUI2's event module, which registers a window "unload" listener that browsers
+     * report as a permissions policy violation, so Snap only loads it when a picker is actually opened.
+     *
+     * @Then /^the file picker should not be loaded on the page$/
+     * @throws ExpectationException If the file picker module was loaded.
+     */
+    public function the_file_picker_should_not_be_loaded_on_the_page() {
+        $this->execute('behat_general::wait_until_the_page_is_ready');
+        $loaded = $this->getSession()->evaluateScript("return typeof M.core_filepicker !== 'undefined';");
+        if ($loaded) {
+            throw new ExpectationException('The file picker module was loaded on the page', $this->getSession());
+        }
+    }
 }

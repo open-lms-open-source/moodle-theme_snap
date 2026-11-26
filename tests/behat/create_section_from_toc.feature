@@ -142,3 +142,17 @@ Feature: In the Snap theme, within a course, editing teachers can create a new s
     And I click on "#cancel-new-section" "css_element"
     # The redirect of the cancel button should be to the highlighted section.
     And "#courseindex .courseindex-section:nth-of-type(5)" "css_element" should exist
+
+  @javascript
+  Scenario: For editing teachers, the new section contents editor is only loaded when the form is opened.
+    Given I log in as "teacher1"
+    And I am on the course main page for "course_topics"
+    Then "#summary-editor" "css_element" should not exist
+    And the file picker should not be loaded on the page
+    And I follow "Create a new section"
+    And I wait until "#summary-editor_ifr" "css_element" exists
+    And I set the field "Title" to "Section with contents"
+    And I set the field with xpath "//textarea[@id='summary-editor']" to "<p>Contents from the editor</p>"
+    And I press "Create section"
+    Then I should see "Section with contents" in the "#courseindex" "css_element"
+    And I should see "Contents from the editor"
