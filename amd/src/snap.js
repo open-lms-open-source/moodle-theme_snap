@@ -681,27 +681,7 @@ define(['jquery', 'core/log', 'core/aria', 'theme_snap/headroom', 'theme_snap/ut
                 }
             });
 
-            // Snap feeds drawer: Onclick for toggle of state-visible of Snap feeds side menu.
-            $(document).on("click", "#snap_feeds_side_menu_trigger", function(e) {
-                var controls = this.getAttribute('aria-controls');
-                var href = controls ? '#' + controls : this.getAttribute('href');
-                if (this.getAttribute('id') === 'snap_feeds_side_menu_trigger') {
-                    $(this).toggleClass('active');
-                    $('#page').toggleClass('offcanvas');
-                    if ($(this).attr('aria-expanded') === 'true') {
-                        $(this).attr('aria-expanded', false);
-                    } else {
-                        $(this).attr('aria-expanded', true);
-                    }
-                }
-                $(href).toggleClass('state-visible').focus();
-                e.preventDefault();
-
-                // Code for mod_data sticky footer.
-                if ($('#sticky-footer').length != 0) {
-                    $('#sticky-footer').toggleClass('snap-mod-data-sticky-footer');
-                }
-            });
+            // The Snap feeds drawer trigger is handled by theme_snap/sidebar_menu, which renders it.
 
             $(document).on("click", "[id^=\"message-drawer-\"] > div.closewidget > a", function(e) {
                 $('#page').toggleClass('offcanvas');
