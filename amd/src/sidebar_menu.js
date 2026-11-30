@@ -29,6 +29,8 @@ import 'theme_boost/drawers';
 import * as FocusLock from 'core/local/aria/focuslock';
 import * as PubSub from 'core/pubsub';
 import DrawerEvents from 'core/drawer_events';
+import MessageDrawerEvents from 'core_message/message_drawer_events';
+import {waitForDrawerToLoad} from 'core_message/message_drawer_helper';
 import CustomEvents from 'core/custom_interaction_events';
 
 /**
@@ -58,6 +60,8 @@ const SELECTORS = {
     MESSAGE_APP_CLASS: 'div[id^=\'drawer-\'] > div.message-app',
     MESSAGE_DRAWER_TOGGLE: 'a[id^="message-drawer-toggle"]',
     MESSAGE_DRAWER_ROOT: '[data-region="right-hand-drawer"]',
+    MESSAGE_DRAWER: '[data-region="message-drawer"]',
+    SNAP_FEEDS_TRIGGER: '#snap_feeds_side_menu_trigger',
     AI_DRAWER: '.ai-drawer',
     PAGE_WRAPPER: '#page',
 };
@@ -482,9 +486,14 @@ const preventMessageDrawerOutsideClose = () => {
  * Should only be used during initialization. Calling it later may cause
  * inconsistent UI behavior.
  *
+ * Each drawer is opened only once whatever opens it is ready, as the page can initialise that JS
+ * after this module, even after the page has loaded. If a drawer were clicked too early, nothing
+ * would open, and handleDrawerButtonClick() would then save it as closed.
+ *
  * @param {Object} savedPreferences The user's saved drawer preferences, by name, passed in from the page.
+ * @return {Promise<void>}
  */
-const setActiveDrawer = (savedPreferences) => {
+const setActiveDrawer = async(savedPreferences) => {
     let preferences = savedPreferences;
     const preferencesArray = {};
 
@@ -520,14 +529,68 @@ const setActiveDrawer = (savedPreferences) => {
         // See if any Drawer was opened. (Preference set to 1)
         const shouldOpen = preferencesArray[prefKey] === 1 || preferencesArray[prefKey] === '1';
 
-        if (shouldOpen) {
-            const button = document.querySelector(drawerSelector);
-            if (button) {
-                // Simulate click on button.
-                const clickableElement = button.querySelector('a, button') || button;
-                clickableElement.click();
-            }
+        if (!shouldOpen) {
+            continue;
         }
+        const button = document.querySelector(drawerSelector);
+        if (!button) {
+            continue;
+        }
+        if (prefKey === PREFERENCES.MESSAGES_DRAWER) {
+            await openMessageDrawer(button);
+        } else {
+            // The blocks drawer and Snap feeds toggles are handled by JS this module loads or sets up
+            // itself, so they are ready to be clicked.
+            const clickableElement = button.querySelector('a, button') || button;
+            clickableElement.click();
+        }
+    }
+};
+
+/**
+ * Open the message drawer once core has set it up, as its sidebar button would.
+ *
+ * Core sets up the drawer and the button's click handler in their own JS, which can run after this
+ * module. Publishing the toggle event ourselves, once the drawer is ready, needs only the drawer.
+ *
+ * @param {Element} button The messages sidebar menu item.
+ * @return {Promise<void>}
+ */
+const openMessageDrawer = async(button) => {
+    const toggle = button.querySelector(SELECTORS.MESSAGE_DRAWER_TOGGLE);
+    if (!toggle || !document.querySelector(SELECTORS.MESSAGE_DRAWER)) {
+        return;
+    }
+    await waitForDrawerToLoad();
+    PubSub.publish(MessageDrawerEvents.TOGGLE_VISIBILITY, toggle.id);
+    // Then update the sidebar item as a click on it would.
+    handleDrawerButtonClick({target: button});
+};
+
+/**
+ * Toggle the Snap feeds drawer from its sidebar menu trigger.
+ *
+ * Set up here, rather than with Snap's other listeners, so it's in place before setActiveDrawer()
+ * clicks the trigger to restore the drawer.
+ *
+ * @param {Event} e The click event, from jQuery.
+ */
+const toggleSnapFeeds = function(e) {
+    const controls = this.getAttribute('aria-controls');
+    const href = controls ? '#' + controls : this.getAttribute('href');
+    $(this).toggleClass('active');
+    $('#page').toggleClass('offcanvas');
+    if ($(this).attr('aria-expanded') === 'true') {
+        $(this).attr('aria-expanded', false);
+    } else {
+        $(this).attr('aria-expanded', true);
+    }
+    $(href).toggleClass('state-visible').focus();
+    e.preventDefault();
+
+    // Code for mod_data sticky footer.
+    if ($('#sticky-footer').length != 0) {
+        $('#sticky-footer').toggleClass('snap-mod-data-sticky-footer');
     }
 };
 
@@ -663,6 +726,8 @@ const setupEventListeners = () => {
         }, 50);
     });
 
+    $(document).on('click', SELECTORS.SNAP_FEEDS_TRIGGER, toggleSnapFeeds);
+
     // Add click event listeners to drawer buttons
     document.querySelectorAll(SELECTORS.DRAWER_BUTTON).forEach(button => {
         button.addEventListener('click', handleDrawerButtonClick);
@@ -748,27 +813,12 @@ export const init = (drawerPreferences = {}) => {
     
     // Update positions of all drawers
     updateElementPositions(DRAWERS.SELECTORS);
-    // Open the active drawer once the page has loaded. Its toggle can be handled by JS that the page
-    // initialises after this module (snap feeds, the message drawer), and clicking it before then does nothing.
+    // Open the active drawer.
     const pendingPromise = new Pending('theme_snap/sidebar_menu:setActiveDrawer');
-    whenPageLoaded()
-        .then(() => setActiveDrawer(drawerPreferences))
+    setActiveDrawer(drawerPreferences)
         .then(() => pendingPromise.resolve())
         .catch(Notification.exception);
 };
-
-/**
- * Resolve once the page, including the JS it started loading, has finished loading.
- *
- * @returns {Promise<void>}
- */
-const whenPageLoaded = () => new Promise(resolve => {
-    if (document.readyState === 'complete') {
-        resolve();
-    } else {
-        window.addEventListener('load', () => resolve(), {once: true});
-    }
-});
 
 /**
  * Query active drawers, applying a workaround for selectors containing ':has' if needed.
