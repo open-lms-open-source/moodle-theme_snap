@@ -23,14 +23,12 @@
 Feature: When the moodle theme is set to Snap, the login options should be shown
 
   Background:
-    Given I skip because "auth_cas was deprecated from Moodle Core"
     Given the following config values are set as admin:
-      |  config   |    value        | plugin   |
-      | hostname  | host.domain.com | auth_cas |
-      | baseuri   | cas/            | auth_cas |
-      | port      | 8448            | auth_cas |
-      | multiauth | yes             | auth_cas |
-      | auth      | cas             |          |
+      |  config        |    value         | plugin          |
+      | user_attribute | HTTP_SHIB_EPPN   | auth_shibboleth |
+      | login_name     | Shibboleth Login | auth_shibboleth |
+      | auth_logo      |                  | auth_shibboleth |
+      | auth           | shibboleth       |                 |
 
   @javascript
   Scenario Outline: Login screen when alternative login options are enabled
