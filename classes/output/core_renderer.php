@@ -886,8 +886,8 @@ class core_renderer extends \theme_boost\output\core_renderer {
                     'active' => '',
                     'name' => $slidename,
                     'image' => $this->page->theme->setting_file_url($image, $image),
-                    'title' => $this->page->theme->settings->$title,
-                    'subtitle' => $this->page->theme->settings->$subtitle,
+                    'title' => format_text($this->page->theme->settings->$title),
+                    'subtitle' => format_text($this->page->theme->settings->$subtitle),
                 ];
                 $slides[] = $slide;
             }
@@ -1573,7 +1573,7 @@ HTML;
         if ($fscount > 0) {
             $fstitle = '';
             if (!empty($this->page->theme->settings->fs_heading)) {
-                $fstitle = '<h2 class="snap-feature-spots-heading">' . s($this->page->theme->settings->fs_heading) . '</h2>';
+                $fstitle = '<h2 class="snap-feature-spots-heading">' . format_text($this->page->theme->settings->fs_heading) . '</h2>';
             }
 
             $colclass = 'col-sm-12'; // Default
@@ -1653,9 +1653,9 @@ HTML;
         }
 
         // Title with link.
-        $linktitle = '<h3><a ' .$target. ' class="snap-feature-link h5 stretched-link" href="' .s($link). '">' .s($title). '</a></h3>';
+        $linktitle = '<h3><a ' .$target. ' class="snap-feature-link h5 stretched-link" href="' .s($link). '">' .format_string($title). '</a></h3>';
         // Title without link.
-        $nolinktitle = '<h3 class="snap-feature-title h5">' .s($title). '</h3>';
+        $nolinktitle = '<h3 class="snap-feature-title h5">' .format_string($title). '</h3>';
         // Content text for feature spots.
         $fscontenttext =
             '<p class="snap-feature-text">' . format_text($text, FORMAT_MOODLE, ['para' => false]) . '</p>';

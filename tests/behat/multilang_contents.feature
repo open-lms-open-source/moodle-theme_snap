@@ -1,4 +1,3 @@
-# This file is part of Moodle - http://moodle.org/
 #
 # Moodle is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -76,4 +75,26 @@ Feature: The site displays only the language that user has selected for multilan
     And I am on course index
     And I should see "English text"
     And I should not see "Italian text"
+    And I log out
+
+  @javascript
+  Scenario: Snap feature spots and featured sections display only the selected language.
+    Given the following config values are set as admin:
+      | fs_heading | <span lang="en" class="multilang">English feature heading</span><span lang="it" class="multilang">Italian feature heading</span> | theme_snap |
+      | fs_one_title | <span lang="en" class="multilang">English feature title</span><span lang="it" class="multilang">Italian feature title</span> | theme_snap |
+      | fcat_heading | <span lang="en" class="multilang">English categories heading</span><span lang="it" class="multilang">Italian categories heading</span> | theme_snap |
+      | fcat_one | 1 | theme_snap |
+      | fc_heading | <span lang="en" class="multilang">English courses heading</span><span lang="it" class="multilang">Italian courses heading</span> | theme_snap |
+    And I set Snap featured course "Course 1"
+    When I log in as "admin"
+    And I am on site homepage
+    Then I should see "English feature heading"
+    And I should not see "Italian feature heading"
+    And I should see "English feature title"
+    And I should not see "Italian feature title"
+    And I should see "English categories heading"
+    And I should not see "Italian categories heading"
+    And I wait "30" seconds
+    And I should see "English courses heading"
+    And I should not see "Italian courses heading"
     And I log out

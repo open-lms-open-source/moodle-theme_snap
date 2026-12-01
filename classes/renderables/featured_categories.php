@@ -57,7 +57,7 @@ class featured_categories implements \core\output\renderable, \core\output\templ
 
         // Featured categories title.
         if (!empty($config->fcat_heading)) {
-            $this->heading = $config->fcat_heading;
+            $this->heading = format_string($config->fcat_heading);
         }
 
         if (!empty($config->fcat_browse_all)) {
