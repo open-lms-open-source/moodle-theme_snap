@@ -16,7 +16,7 @@
     <location>amd/src/progressbar.js</location>
     <name>Progress bar https://kimmobrunfeldt.github.io/progressbar.js</name>
     <license>MIT</license>
-    <version>1.0.1</version>
+    <version>1.1.1</version>
   </library>
   <library>
     <location>amd/src/cropper.js</location>
