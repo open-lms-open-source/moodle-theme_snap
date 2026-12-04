@@ -61,9 +61,34 @@ Feature: As an admin, I should be able to set a site's footer on Snap theme.
 
   @javascript
   Scenario: To top button renderer on the footer must appear when user scroll to the bottom.
-    Given I skip because "It will be reviewed in INT-22199"
-    Given I log in as "admin"
+    # Open LMS patch INT-22560: the button shows once the page scrolls a full window, so the homepage needs content.
+    Given the following "courses" exist:
+      | fullname  | shortname | summary                       |
+      | Course 2  | C2        | Course listed on the homepage |
+      | Course 3  | C3        | Course listed on the homepage |
+      | Course 4  | C4        | Course listed on the homepage |
+      | Course 5  | C5        | Course listed on the homepage |
+      | Course 6  | C6        | Course listed on the homepage |
+      | Course 7  | C7        | Course listed on the homepage |
+      | Course 8  | C8        | Course listed on the homepage |
+      | Course 9  | C9        | Course listed on the homepage |
+      | Course 10 | C10       | Course listed on the homepage |
+      | Course 11 | C11       | Course listed on the homepage |
+      | Course 12 | C12       | Course listed on the homepage |
+      | Course 13 | C13       | Course listed on the homepage |
+      | Course 14 | C14       | Course listed on the homepage |
+      | Course 15 | C15       | Course listed on the homepage |
+      | Course 16 | C16       | Course listed on the homepage |
+      | Course 17 | C17       | Course listed on the homepage |
+      | Course 18 | C18       | Course listed on the homepage |
+      | Course 19 | C19       | Course listed on the homepage |
+      | Course 20 | C20       | Course listed on the homepage |
+    And the following config values are set as admin:
+      | frontpageloggedin | 6 |
+    # End of patch.
+    And I log in as "admin"
     And I am on site homepage
+    And I should see "Course 20"
     And "#goto-top-link" "css_element" should exist
     And "#goto-top-link" "css_element" should not be visible
     And I scroll to the bottom
