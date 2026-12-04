@@ -561,6 +561,9 @@ function theme_snap_output_fragment_new_section_editor($args): string {
     }
     require_capability('moodle/course:update', $context);
 
+    // The form itself is only rendered on topics and weeks course pages, but new_section_editor() comes from
+    // format_section_trait and does not depend on the course format: any Snap renderer using the trait gives the
+    // same output. The site renderer is used, as it is the one that does not need the course format to be resolved.
     $renderer = new \theme_snap\output\site_renderer($PAGE, null);
     return $renderer->new_section_editor($context, clean_param($args['draftitemid'], PARAM_INT));
 }

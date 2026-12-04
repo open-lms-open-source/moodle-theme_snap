@@ -851,7 +851,6 @@ trait format_section_trait {
             'value' => $draftitemid,
         ));
 
-        $output .= '</div>';
         $output .= html_writer::empty_tag('input', array(
             'type' => 'submit',
             'class' => 'btn btn-primary',
