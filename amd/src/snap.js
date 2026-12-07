@@ -179,7 +179,8 @@ define(['jquery', 'core/log', 'core/aria', 'theme_snap/headroom', 'theme_snap/ut
                 var errorcont = $('<div id="footer-error-cont"><h3>' +
                     M.util.get_string('debugerrors', 'theme_snap') +
                     '</h3><hr></div>');
-                $('#page-footer').append(errorcont);
+                // The course index drawer has its own #page-footer first, so take the last one, Snap's footer.
+                $('[id="page-footer"]').last().append(errorcont);
                 $('#footer-error-cont').append(msgs);
                 // Add rulers
                 $('.php-debug-footer').after($('<hr>'));
