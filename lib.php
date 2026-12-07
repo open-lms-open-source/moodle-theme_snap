@@ -543,6 +543,31 @@ function theme_snap_output_fragment_section($args) {
     return $html;
 }
 
+/**
+ * Fragment API function to render the contents editor of the "Add new section" form.
+ *
+ * Loaded when the form is first shown so the YUI2-based file picker is not initialised on every course page.
+ *
+ * @param array $args The fragment arguments: context (course context) and draftitemid.
+ * @return string
+ */
+function theme_snap_output_fragment_new_section_editor($args): string {
+    global $CFG, $PAGE;
+    require_once($CFG->dirroot . '/repository/lib.php');
+
+    $context = $args['context'];
+    if (!$context instanceof context_course) {
+        throw new \core\exception\coding_exception('The new section editor needs a course context');
+    }
+    require_capability('moodle/course:update', $context);
+
+    // The form itself is only rendered on topics and weeks course pages, but new_section_editor() comes from
+    // format_section_trait and does not depend on the course format: any Snap renderer using the trait gives the
+    // same output. The site renderer is used, as it is the one that does not need the course format to be resolved.
+    $renderer = new \theme_snap\output\site_renderer($PAGE, null);
+    return $renderer->new_section_editor($context, clean_param($args['draftitemid'], PARAM_INT));
+}
+
 function theme_snap_course_module_background_deletion_recommended() {
     // Check if recyclebin is installed.
     $toolplugins = core_plugin_manager::instance()->get_installed_plugins("tool");

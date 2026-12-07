@@ -836,26 +836,21 @@ trait format_section_trait {
             $output .= '<h3>'.$defaulttitle.': '.$datesection.'</h3>';
         }
         $output .= '</div>';
-        $output .= '<div class="mb-3">';
-        $output .= '<label for="summary">'.get_string('contents', 'theme_snap').'</label>';
 
-        $options = array(
-            'subdirs' => 0,
-            'maxbytes' => 0,
-            'maxfiles' => EDITOR_UNLIMITED_FILES,
-            'context' => $context,
+        // The contents editor is loaded through the new_section_editor fragment when the form is first shown.
+        // Rendering it here would initialise the YUI2-based file picker on every course page load.
+        $draftitemid = file_get_submitted_draft_itemid('summary') ?: file_get_unused_draft_itemid();
+        $output .= html_writer::div(
+            $this->output->pix_icon('i/loading', get_string('loading')),
+            'mb-3',
+            ['id' => 'snap-new-section-editor', 'data-contextid' => $context->id, 'data-draftitemid' => $draftitemid]
         );
-        $draftitemid = file_get_submitted_draft_itemid('summary');
-        $currenttext = file_prepare_draft_area($draftitemid, $context->id, 'course', 'section', null, $options);
-
-        $output .= $this->print_editor('summary', 'summary-editor', $currenttext, $draftitemid, $options);
         $output .= html_writer::empty_tag('input', array(
             'type' => 'hidden',
             'name' => 'draftitemid',
             'value' => $draftitemid,
         ));
 
-        $output .= '</div>';
         $output .= html_writer::empty_tag('input', array(
             'type' => 'submit',
             'class' => 'btn btn-primary',
@@ -869,6 +864,27 @@ trait format_section_trait {
 
         $output .= html_writer::end_tag('form');
         $output .= '</section>';
+        return $output;
+    }
+
+    /**
+     * Returns the labelled contents editor for the "Add new section" form.
+     *
+     * @param context_course $context The course context
+     * @param int $draftitemid The draft area the form submits
+     * @return string
+     */
+    public function new_section_editor(context_course $context, int $draftitemid): string {
+        $options = array(
+            'subdirs' => 0,
+            'maxbytes' => 0,
+            'maxfiles' => EDITOR_UNLIMITED_FILES,
+            'context' => $context,
+        );
+        $currenttext = file_prepare_draft_area($draftitemid, $context->id, 'course', 'section', null, $options);
+
+        $output = '<label for="summary">'.get_string('contents', 'theme_snap').'</label>';
+        $output .= $this->print_editor('summary', 'summary-editor', $currenttext, $draftitemid, $options);
         return $output;
     }
 

@@ -27,6 +27,7 @@ define(['jquery', 'core/log', 'core/ajax', 'core/notification', 'theme_snap/ajax
         var temporalImageID = 0;
         var temporalFileName = '';
         var cropper = null;
+        var filepickerTemplates = {};
         var cropperRatio = 6/1;
         if ($('#page-site-index').length) {
             cropperRatio = 6/2;
@@ -532,6 +533,14 @@ define(['jquery', 'core/log', 'core/ajax', 'core/notification', 'theme_snap/ajax
          */
         var showFilepicker = function(type, fpoptions, callback, dialogue) {
             Y.use('core_filepicker', function(Y) {
+                // Register only the templates no other file picker on the page has set already.
+                var missingTemplates = {};
+                Object.keys(filepickerTemplates).forEach(function(name) {
+                    if (!M.core_filepicker.templates[name]) {
+                        missingTemplates[name] = filepickerTemplates[name];
+                    }
+                });
+                M.core_filepicker.set_templates(Y, missingTemplates);
                 var options = fpoptions;
                 options.formcallback = callback;
                 M.core_filepicker.show(Y, options);
@@ -644,16 +653,20 @@ define(['jquery', 'core/log', 'core/ajax', 'core/notification', 'theme_snap/ajax
                     args: [],
                     done: function(data) {
                         var fpoptions = JSON.parse(data.fpoptions);
+                        filepickerTemplates = JSON.parse(data.templates);
                         // Take a backup of what the current background image url is (if any).
                         $('#page-header').data('servercoverfile', $('#page-header').css('background-image'));
                         $('#snap-coverimagecontrol').addClass('snap-js-enabled');
-                        $('#snap-coverfiles').click(function() {
-                            moodledialogue(courseShortName, categoryId, fpoptions, siteMaxBytes);
-                        });
+                        // M.core.dialogue is a YUI module; load it here rather than relying on another
+                        // component (such as the file picker) having loaded it with the page.
+                        var openDialogue = function() {
+                            Y.use('moodle-core-notification-dialogue', function() {
+                                moodledialogue(courseShortName, categoryId, fpoptions, siteMaxBytes);
+                            });
+                        };
+                        $('#snap-coverfiles').click(openDialogue);
                         // Cancel button listener
-                        $('#snap-changecoverimageconfirmation .cancel').click(function() {
-                            moodledialogue(courseShortName, categoryId, fpoptions, siteMaxBytes);
-                        });
+                        $('#snap-changecoverimageconfirmation .cancel').click(openDialogue);
                     },
                     fail: function() {
                         return;

@@ -306,6 +306,8 @@ class behat_theme_snap extends behat_base {
 
         $this->i_am_on_course_page($shortname);
         $this->execute('behat_general::click_link', ['Create a new section']);
+        // The contents editor is loaded when the form is first shown.
+        $this->execute('behat_general::wait_until_exists', ['#summary-editor_ifr', 'css_element']);
         $this->execute('behat_forms::i_set_the_field_to', ['Title', 'New section with content']);
         $javascript = "var value = document.getElementById('summary-editor_ifr').contentDocument.querySelectorAll('body');";
         $javascript .= "document.getElementById('summary-editor_ifr').contentDocument.body.innerHTML = '<p>New section contents</p>';";
@@ -2174,5 +2176,22 @@ JS;
             'configdata' => '',
         ], true);
         $step->persist(true);
+    }
+
+    /**
+     * Checks that the YUI file picker module has not been loaded on the current page.
+     *
+     * The file picker depends on YUI2's event module, which registers a window "unload" listener that browsers
+     * report as a permissions policy violation, so Snap only loads it when a picker is actually opened.
+     *
+     * @Then /^the file picker should not be loaded on the page$/
+     * @throws ExpectationException If the file picker module was loaded.
+     */
+    public function the_file_picker_should_not_be_loaded_on_the_page() {
+        $this->execute('behat_general::wait_until_the_page_is_ready');
+        $loaded = $this->getSession()->evaluateScript("return typeof M.core_filepicker !== 'undefined';");
+        if ($loaded) {
+            throw new ExpectationException('The file picker module was loaded on the page', $this->getSession());
+        }
     }
 }
