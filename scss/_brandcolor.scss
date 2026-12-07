@@ -2138,30 +2138,24 @@ $custom-menu-text-color: rgb(255, 255, 255) !default; // Need to define this wit
 
     // One property drives the expanded track's left bar, heading rules, timeline markers,
     // panel icons and metric figures across the whole activity.
-    .path-mod-iledt {
+    &.path-mod-iledt {
         --iledt-accent: #{$brand-primary};
     }
 
     // Section headings and the page title of the redesigned activity pages carry the brand colour.
-    .path-mod-iledt .iledt-section-heading,
-    .path-mod-iledt #page-mast .page-header-headings h1 {
+    &.path-mod-iledt .iledt-section-heading,
+    &.path-mod-iledt #page-mast .page-header-headings h1 {
         color: $brand-primary;
     }
 
     // Its header drops the outlined breadcrumb box; the links keep the brand colour.
-    .path-mod-iledt .breadcrumb-nav {
+    &.path-mod-iledt .breadcrumb-nav {
         border: 0;
     }
 
     // Its edit and duplicate row actions, and the time zone tag in My Sessions, take the brand colour.
-    .path-mod-iledt .iledt-row-icon-primary,
-    .path-mod-iledt .iledt-session-tz-inline {
-        color: $brand-primary;
-    }
-
-    // Its tabs mark the current one in the brand colour.
-    .path-mod-iledt .secondary-navigation .nav-tabs .nav-link.active {
-        border-bottom-color: $brand-primary;
+    &.path-mod-iledt .iledt-row-icon-primary,
+    &.path-mod-iledt .iledt-session-tz-inline {
         color: $brand-primary;
     }
 
