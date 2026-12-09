@@ -160,6 +160,28 @@ Feature: Check functionality in activity cards.
     And "li.activity-wrapper.modtype_url .dropdown-subpanel-content.show" "css_element" should not exist
 
   @javascript
+  Scenario: Availability subpanel of a regular activity reopens on click after closing it with Escape
+    Given I log in as "admin"
+    And the following config values are set as admin:
+      | allowstealth | 1 |
+    And the following "activities" exist:
+      | activity | name            | course | idnumber |
+      | assign   | Test assignment | C1     | assign1  |
+    And I am on "Course 1" course homepage
+    And I open "Test assignment" actions menu
+    And I click on "li.activity.modtype_assign .dropdown-menu.show a[aria-label='Availability']" "css_element"
+    And "li.activity.modtype_assign .dropdown-subpanel-content.show" "css_element" should be visible
+    And I press the right key
+    And I press the escape key
+    And "li.activity.modtype_assign .dropdown-subpanel-content.show" "css_element" should not exist
+    And "li.activity.modtype_assign .dropdown-menu.show" "css_element" should exist
+    # The pointer never left the Availability item, so the click itself must reopen the subpanel.
+    When I click on "li.activity.modtype_assign .dropdown-menu.show a[aria-label='Availability']" "css_element"
+    Then "li.activity.modtype_assign .dropdown-subpanel-content.show" "css_element" should be visible
+    And "li.activity.modtype_assign .dropdown-subpanel > a[aria-expanded='true']" "css_element" should exist
+    And I should see "Hide on course page"
+
+  @javascript
   Scenario: Activity cards does not have the Move Right/Left option available on Snap.
     Given I log in as "admin"
     And the following "activities" exist:
