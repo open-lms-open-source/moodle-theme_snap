@@ -3026,8 +3026,19 @@ form.togglecompletion {
             align-items: baseline;
         }
         &.dropdown-subpanel-content[data-bs-popper] {
-          left: auto;
-          right: 100%;
+            left: auto;
+            right: 100%;
+        }
+        // On small screens core's subpanel.js switches sub panels to drop-down mode
+        // (.dropdown / .dropdown.downleft), so they must open below their menu item
+        // instead of to its side.
+        .dropdown-subpanel.dropdown > .dropdown-subpanel-content[data-bs-popper] {
+            left: 0;
+            right: auto;
+        }
+        .dropdown-subpanel.dropdown.downleft > .dropdown-subpanel-content[data-bs-popper] {
+            left: auto;
+            right: 0;
         }
     }
 }
