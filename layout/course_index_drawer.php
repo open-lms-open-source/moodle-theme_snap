@@ -138,9 +138,8 @@ function get_modules(array $hiddencmids) {
         if ($cm->modname !== 'resource') {
             $module->srinfo = get_string('pluginname', $cm->modname);
         }
-        $sectioninfo = $modinfo->get_section_info($cm->sectionnum);
-        $targetsectionid = $sectioninfo ? $sectioninfo->id : $cm->sectionnum;
-        $module->url = '#section-'.$targetsectionid.'&module-'.$cm->id;
+        // The course router reads #section-N as a section number and maps it to the section id.
+        $module->url = '#section-'.$cm->sectionnum.'&module-'.$cm->id;
 
         $module->formattedname = $cm->get_formatted_name();
         $modules[] = $module;

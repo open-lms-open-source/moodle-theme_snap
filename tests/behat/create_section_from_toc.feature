@@ -97,7 +97,6 @@ Feature: In the Snap theme, within a course, editing teachers can create a new s
 
   @javascript
   Scenario: For editing teachers, ensure new section creation is available for week format and creates the section with a default title.
-    Given I skip because "It's failing due to New Snap Course sections - INT-21427"
     Given I log in as "admin"
     And I log out
     Then I log in as "teacher1"
