@@ -68,4 +68,20 @@ class behat_theme_snap_behat_course extends behat_course {
         $node = $this->get_selected_node('xpath_element', '//div[@data-region="modules"]');
         $this->ensure_node_is_visible($node);
     }
+
+    /**
+     * Set a featured course in Snap using its shortname.
+     *
+     * @Given I set Snap featured course :shortname
+     * @param string $shortname
+     */
+    public function i_set_snap_featured_course($shortname) {
+        global $DB;
+
+        $course = $DB->get_record('course', [
+                'shortname' => $shortname,
+        ], '*', MUST_EXIST);
+
+        set_config('fc_one', $course->id, 'theme_snap');
+    }
 }

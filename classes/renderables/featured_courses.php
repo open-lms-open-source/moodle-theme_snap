@@ -57,7 +57,7 @@ class featured_courses implements \core\output\renderable, \core\output\templata
 
         // Featured courses title.
         if (!empty($config->fc_heading)) {
-            $this->heading = $config->fc_heading;
+            $this->heading = format_string($config->fc_heading);
         }
 
         if (!empty($config->fc_browse_all)) {
