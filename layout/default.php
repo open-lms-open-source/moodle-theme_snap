@@ -134,9 +134,7 @@ if ($PAGE->pagelayout === 'frontpage' && $PAGE->pagetype === 'site-index') {
     require(__DIR__.'/faux_site_index.php');
 } else {
     echo $OUTPUT->activity_header();
-    // The redesigned Sessions activity (mod_iledt) shows its tabs under the title too.
-    if ($PAGE->has_secondary_navigation()
-            && ($PAGE->pagetype == 'mod-data-view' || str_starts_with($PAGE->pagetype, 'mod-iledt-'))) {
+    if ($PAGE->has_secondary_navigation() && $PAGE->pagetype == 'mod-data-view') {
         $tablistnav = $PAGE->has_tablist_secondary_navigation();
         $moremenu = new \core\navigation\output\more_menu($PAGE->secondarynav, 'nav-tabs', true, $tablistnav);
         $secondarynavigation = $moremenu->export_for_template($OUTPUT);
