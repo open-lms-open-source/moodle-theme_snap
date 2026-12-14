@@ -50,6 +50,18 @@ if ($themeissnap && $notajaxscript) {
     }
 }
 
+$loadingthemesforvalidation = false;
+if ($themeissnap && $notajaxscript) {
+    foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
+        if (!empty($frame['function']) && $frame['function'] === 'get_list_of_themes') {
+            $loadingthemesforvalidation = true;
+            break;
+        }
+    }
+}
+
+$caninitialisepage = $themeissnap && $notajaxscript && !$loadingthemesforvalidation;
+
 $THEME->doctype = 'html5';
 $THEME->yuicssmodules = array('cssgrids'); // This is required for joule grader.
 $THEME->name = 'snap';
@@ -199,7 +211,7 @@ $THEME->blockrtlmanipulations = array(
     'side-post' => 'side-pre',
 );
 
-if ($themeissnap && $notajaxscript) {
+if ($caninitialisepage) {
     if (empty($CFG->snappageinit) && !empty($PAGE)) {
         $CFG->snappageinit = true;
         $PAGE->initialise_theme_and_output();
