@@ -6157,7 +6157,9 @@ li.snap-activity.modtype_folder div[id^="folder_tree"] {
     z-index: -1;
 }
 
-.theme-snap [data-region=right-hand-drawer].drawer:not([data-origin^="message-drawer-toggle-"]) {
+// Forum drawers only. Match the message drawer by its content, not data-origin: buttons other than
+// the sidebar toggle (e.g. a profile's Message button) open it with their own id as the origin.
+.theme-snap [data-region=right-hand-drawer].drawer:not(:has(.message-app)) {
     z-index: 12;
     right: 0;
     height: 100%;

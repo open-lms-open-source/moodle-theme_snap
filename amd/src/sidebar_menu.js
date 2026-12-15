@@ -277,8 +277,9 @@ const updateElementPositions = (selectors = null) => {
 /**
  * Handle drawer button clicks
  * @param {Event} e - The event object
+ * @param {boolean} [onlyIfChanged=false] - Do nothing if the button already shows its drawer's state
  */
-const handleDrawerButtonClick = (e) => {
+const handleDrawerButtonClick = (e, onlyIfChanged = false) => {
     setTimeout(() => {
         const button = e.target.closest(SELECTORS.DRAWER_BUTTON);
         repositionGotoTopLink();
@@ -298,6 +299,10 @@ const handleDrawerButtonClick = (e) => {
             el.classList.contains(CLASSES.ACTIVE) ||
             !el.classList.contains(CLASSES.COLLAPSED) // Consider not collapsed as active
         );
+
+        if (onlyIfChanged && button.classList.contains(CLASSES.ACTIVE) === isActive) {
+            return;
+        }
 
         if (isActive) {
             // If this drawer is being opened, close others
@@ -424,6 +429,23 @@ const setMessagesPopoverCollapsed = (collapsed) => {
     popover.classList.toggle(CLASSES.COLLAPSED, collapsed);
     setAriaExpanded(popover, !collapsed);
     toggleBodyDrawerClass();
+};
+
+/**
+ * Update the messages sidebar item as a click on it would, if the message drawer was opened or closed
+ * by something else (e.g. a profile's Message button, or Escape): mark it active, close other drawers
+ * and store the preference.
+ *
+ * Deferred until the current event is done, so a click on the item itself has queued its own update
+ * by then. That update runs first and this one then finds the item already up to date.
+ */
+const syncMessagesSidebarItem = () => {
+    setTimeout(() => {
+        const button = document.querySelector(ACTIVE_SELECTORS.MESSAGES_DRAWER);
+        if (button) {
+            handleDrawerButtonClick({target: button}, true);
+        }
+    }, 0);
 };
 
 let messageDrawerSettleTimer = null;
@@ -747,6 +769,7 @@ const setupEventListeners = () => {
                 releaseMessageDrawerTrap();
                 setMessagesPopoverCollapsed(false);
                 scheduleMessageDrawerSettle();
+                syncMessagesSidebarItem();
             }
         });
         PubSub.subscribe(DrawerEvents.DRAWER_HIDDEN, (root) => {
@@ -754,6 +777,7 @@ const setupEventListeners = () => {
                 rearmMessageDrawerTrap();
                 setMessagesPopoverCollapsed(true);
                 scheduleMessageDrawerSettle();
+                syncMessagesSidebarItem();
             }
         });
 
