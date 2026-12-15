@@ -1840,7 +1840,10 @@ body.contains-snap-custom_menu-spacer {
     max-width: 100%;
 }
 
-#page-course-view-topics #region-main, #page-course-view-weeks #region-main {
+// The course user profile (user/view.php?course=N) also gets a course-view page id, plus .path-user;
+// skip it so the profile page keeps its own #region-main padding from _userprofile.scss.
+#page-course-view-topics:not(.path-user) #region-main,
+#page-course-view-weeks:not(.path-user) #region-main {
     padding: 1em 0;
 }
 
