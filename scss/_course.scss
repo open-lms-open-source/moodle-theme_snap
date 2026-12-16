@@ -1595,11 +1595,6 @@ body.snap-resource-list {
           }
         }
       }
-      .dropdown-subpanel .dropdown-menu {
-        right: auto;
-        left: auto;
-        top: 30px;
-      }
     }
     .snap-buttons {
       > .allbuttons {
@@ -3009,6 +3004,9 @@ form.togglecompletion {
     }
 
     .dropdown-menu.show {
+        // Above the course index (TOC) drawer ($zindex-sticky + 1), so the action menu and its subpanels are never
+        // covered by it, and below the fixed header.
+        z-index: $zindex-sticky + 2;
         box-shadow: 0 2px 5px 0 rgba(0, 0, 0, .26);
         border: 0;
         padding: 10px 0;
@@ -3028,6 +3026,8 @@ form.togglecompletion {
         &.dropdown-subpanel-content[data-bs-popper] {
             left: auto;
             right: 100%;
+            // Flush with the menu item: core closes the subpanel when the pointer crosses a gap on its way there.
+            margin: 0;
         }
         // On small screens core's subpanel.js switches sub panels to drop-down mode
         // (.dropdown / .dropdown.downleft), so they must open below their menu item

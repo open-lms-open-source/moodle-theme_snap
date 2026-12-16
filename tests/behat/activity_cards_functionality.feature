@@ -155,9 +155,55 @@ Feature: Check functionality in activity cards.
     And I should see "Show on course page"
     And I should see "Hide on course page"
     And I should see "Make available but don't show on course page"
-    # The subpanel stays open until it is toggled again, so the options can be reached with the pointer.
+    # As in Boost, clicking the menu item again keeps the subpanel open.
     And I click on "li.activity-wrapper.modtype_url .dropdown-menu.show a[aria-label='Availability']" "css_element"
+    And "li.activity-wrapper.modtype_url .dropdown-subpanel-content.show" "css_element" should be visible
+
+  @javascript
+  Scenario: Availability subpanel of a regular activity reopens on click after closing it with Escape
+    Given I log in as "admin"
+    And the following config values are set as admin:
+      | allowstealth | 1 |
+    And the following "activities" exist:
+      | activity | name            | course | idnumber |
+      | assign   | Test assignment | C1     | assign1  |
+    And I am on "Course 1" course homepage
+    And I open "Test assignment" actions menu
+    And I click on "li.activity.modtype_assign .dropdown-menu.show a[aria-label='Availability']" "css_element"
+    And "li.activity.modtype_assign .dropdown-subpanel-content.show" "css_element" should be visible
+    And I press the right key
+    And I press the escape key
+    And "li.activity.modtype_assign .dropdown-subpanel-content.show" "css_element" should not exist
+    And "li.activity.modtype_assign .dropdown-menu.show" "css_element" should exist
+    # The pointer never left the Availability item, so the click itself must reopen the subpanel.
+    When I click on "li.activity.modtype_assign .dropdown-menu.show a[aria-label='Availability']" "css_element"
+    Then "li.activity.modtype_assign .dropdown-subpanel-content.show" "css_element" should be visible
+    And "li.activity.modtype_assign .dropdown-subpanel > a[aria-expanded='true']" "css_element" should exist
+    And I should see "Hide on course page"
+
+  @javascript
+  Scenario: Activity card subpanel opens on click when the course content is narrow at page load
+    Given I log in as "admin"
+    And the following config values are set as admin:
+      | resourcedisplay | card | theme_snap |
+    And the following config values are set as admin:
+      | allowstealth | 1 |
+    And the following "activities" exist:
+      | activity | name       | course | idnumber |
+      | url      | Test URL 1 | C1     | url1     |
+    # Course content narrower than 600px at page load, but wider than the extra small breakpoint.
+    And I change viewport size to "700x900"
+    And I am on "Course 1" course homepage
+    And I open "Test URL 1" actions menu
+    When I click on "li.activity-wrapper.modtype_url .dropdown-menu.show a[aria-label='Availability']" "css_element"
+    Then "li.activity-wrapper.modtype_url .dropdown-subpanel-content.show" "css_element" should be visible
+    And I press the right key
+    And I press the escape key
     And "li.activity-wrapper.modtype_url .dropdown-subpanel-content.show" "css_element" should not exist
+    And "li.activity-wrapper.modtype_url .dropdown-menu.show" "css_element" should exist
+    And I click on "li.activity-wrapper.modtype_url .dropdown-menu.show a[aria-label='Availability']" "css_element"
+    And "li.activity-wrapper.modtype_url .dropdown-subpanel-content.show" "css_element" should be visible
+    And "li.activity-wrapper.modtype_url .dropdown-subpanel > a[aria-expanded='true']" "css_element" should exist
 
   @javascript
   Scenario: Activity cards does not have the Move Right/Left option available on Snap.
