@@ -30,7 +30,7 @@ Feature: When the Moodle theme is set to Snap, the user profile picture should n
       | fullname  | shortname | category |
       | Course 1  | C1        | 0        |
 
-  And the following "course enrolments" exist:
+    And the following "course enrolments" exist:
       | user  | course | role    |
       | user1 | C1     | student |
 
@@ -50,3 +50,20 @@ Feature: When the Moodle theme is set to Snap, the user profile picture should n
     And "#message-user-button .header-button-title" "css_element" should exist
     And "#message-user-button .header-button-title" "css_element" should be visible
     And I should see "Message" in the "#message-user-button .header-button-title" "css_element"
+
+  @javascript
+  Scenario: The profile's Message button opens the message drawer as the sidebar Messages item does
+    Given the following "blocks" exist:
+      | blockname      | contextlevel | reference | pagetypepattern | defaultregion |
+      | calendar_month | Course       | C1        | course-view-*   | side-pre      |
+    And I am on the "Course 1" "enrolled users" page logged in as "admin"
+    And I follow "User 1"
+    And I click on the block drawer toggle
+    And ".snap-sidebar-menu-item.blocks-drawer-button.active" "css_element" should exist
+    When I click on "#message-user-button" "css_element"
+    Then ".snap-sidebar-menu-item.active [data-region='popover-region-messages']" "css_element" should exist
+    And ".snap-sidebar-menu-item.blocks-drawer-button.active" "css_element" should not exist
+    And I wait until "#theme_snap-drawers-blocks.show" "css_element" does not exist
+    # Fails as an intercepted click if the page content covers the drawer's left edge again.
+    And I click on "[data-region='view-conversation'] [data-route-back]" "css_element"
+    And I should see "Starred" in the "[data-region='message-drawer']" "css_element"

@@ -1840,7 +1840,10 @@ body.contains-snap-custom_menu-spacer {
     max-width: 100%;
 }
 
-#page-course-view-topics #region-main, #page-course-view-weeks #region-main {
+// The course user profile (user/view.php?course=N) also gets a course-view page id, plus .path-user;
+// skip it so the profile page keeps its own #region-main padding from _userprofile.scss.
+#page-course-view-topics:not(.path-user) #region-main,
+#page-course-view-weeks:not(.path-user) #region-main {
     padding: 1em 0;
 }
 
@@ -6154,7 +6157,9 @@ li.snap-activity.modtype_folder div[id^="folder_tree"] {
     z-index: -1;
 }
 
-.theme-snap [data-region=right-hand-drawer].drawer:not([data-origin^="message-drawer-toggle-"]) {
+// Forum drawers only. Match the message drawer by its content, not data-origin: buttons other than
+// the sidebar toggle (e.g. a profile's Message button) open it with their own id as the origin.
+.theme-snap [data-region=right-hand-drawer].drawer:not(:has(.message-app)) {
     z-index: 12;
     right: 0;
     height: 100%;
